@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="RafzAi V2 — ruang chat AI multi-model.">
+  <title>RafzAi V2</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Buka menu"><span class="hamburger"></span></button>
+      <button class="brand-pill" id="homeBtn">RafzAi <span>V2</span></button>
+      <div class="top-actions">
+        <button class="icon-btn" id="newChatBtn" aria-label="Chat baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="icon-btn" id="historyBtn" aria-label="Riwayat chat"><svg viewBox="0 0 24 24"><path d="M4 7V3m0 4h4M4.8 7.2A8.5 8.5 0 1 1 3.5 13"/><path d="M12 7v5l3 2"/></svg></button>
+      </div>
+    </header>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-head"><strong>RafzAi V2</strong><button class="icon-btn close-btn" id="closeDrawer">×</button></div>
+      <div class="drawer-section-label">PILIH MODEL AI</div>
+      <div id="drawerModels" class="model-list"></div>
+      <div class="drawer-foot">API key disimpan aman di Cloudflare Worker.</div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main-area">
+      <section class="welcome" id="welcome">
+        <div class="welcome-mark">R</div>
+        <h1>Apa yang bisa saya bantu?</h1>
+        <p>Pilih model AI, lalu mulai percakapan.</p>
+      </section>
+      <section class="chat-feed" id="chatFeed" aria-live="polite"></section>
+    </main>
+
+    <footer class="composer-wrap">
+      <div class="model-control-wrap">
+        <button class="model-select" id="modelSelect" aria-haspopup="listbox" aria-expanded="false">
+          <span class="model-dot" id="activeDot">✳</span>
+          <span id="activeModelName">Claude Fable 5.2</span>
+          <svg class="chevron" viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg>
+        </button>
+        <div class="model-popover" id="modelPopover" role="listbox"></div>
+      </div>
+      <form class="composer" id="chatForm">
+        <button type="button" class="plus-btn" id="attachBtn" aria-label="Lampirkan file">+</button>
+        <input type="file" id="fileInput" hidden accept="image/*,.txt,.pdf,.doc,.docx">
+        <textarea id="promptInput" rows="1" placeholder="Tanyakan apa saja..." aria-label="Pesan"></textarea>
+        <button type="button" class="mic-btn" id="micBtn" aria-label="Input suara"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button>
+        <button type="submit" class="send-btn" id="sendBtn" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7-8-1Z"/><path d="m12 13 8-9"/></svg></button>
+      </form>
+      <div class="disclaimer">RafzAi dapat membuat kesalahan. Periksa kembali informasi penting.</div>
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
