@@ -3,70 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#050505">
+
+    <meta name="theme-color" content="#080808">
+    <meta name="description" content="RafzAi V2 — Intelligent AI Workspace">
 
     <title>RafzAi V2</title>
 
-    <meta name="description" content="RafzAi V2 — Intelligent AI Assistant">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link rel="stylesheet" href="style.css?v=12">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css?v=13">
 </head>
 
 <body>
 
-    <!-- PARTICLE BACKGROUND -->
     <canvas id="particleCanvas"></canvas>
     <div class="background-overlay"></div>
 
-    <!-- APP -->
     <div class="app-container">
 
         <!-- SIDEBAR -->
+
         <aside class="sidebar" id="sidebar">
 
             <div class="sidebar-header">
+
                 <div class="brand">
+
                     <div class="brand-logo">R</div>
+
                     <span>RafzAi <b>V2</b></span>
+
                 </div>
 
-                <button class="icon-button close-sidebar" id="closeSidebar">✕</button>
+                <button class="icon-button close-sidebar" id="closeSidebar">
+                    ✕
+                </button>
+
             </div>
 
             <button class="new-chat-button" id="newChat">
+
                 <span>＋</span>
+
                 New conversation
+
             </button>
 
-            <div class="sidebar-label">WORKSPACE</div>
+            <div class="sidebar-label">
+                WORKSPACE
+            </div>
 
             <button class="sidebar-item active" id="homeButton">
-                <span>◈</span> New Chat
+
+                <span>◈</span>
+
+                New Chat
+
             </button>
 
             <button class="sidebar-item" id="historyButton">
-                <span>◷</span> History
+
+                <span>◷</span>
+
+                History
+
             </button>
 
             <div class="history-list" id="historyList"></div>
 
             <div class="sidebar-bottom">
+
                 <div class="profile-card">
+
                     <div class="profile-avatar">R</div>
+
                     <div>
                         <b>RafzDev</b>
                         <small>Personal Workspace</small>
                     </div>
+
                     <span class="profile-dot"></span>
+
                 </div>
+
             </div>
 
         </aside>
 
         <!-- MAIN -->
+
         <main class="main-content">
 
-            <!-- HEADER -->
             <header class="top-header">
 
                 <div class="header-left">
@@ -83,11 +113,11 @@
 
                 <div class="header-actions">
 
-                    <button class="icon-button" id="newChatTop" aria-label="New chat">
+                    <button class="icon-button" id="newChatTop">
                         ＋
                     </button>
 
-                    <button class="icon-button" id="historyTop" aria-label="History">
+                    <button class="icon-button" id="historyTop">
                         ◷
                     </button>
 
@@ -95,33 +125,44 @@
 
             </header>
 
-            <!-- ONLINE BAR -->
+            <!-- STATUS -->
+
             <div class="system-bar">
 
                 <div class="system-left">
+
                     <span class="online-indicator"></span>
-                    <span>RAFZ AI SYSTEM ONLINE</span>
+
+                    RAFZ AI SYSTEM ONLINE
+
                 </div>
 
                 <div class="system-right">
-                    <span class="system-divider"></span>
-                    <span>MONOCHROME EDITION</span>
+                    MONOCHROME EDITION
                 </div>
 
             </div>
 
-            <!-- CHAT AREA -->
+            <!-- CHAT -->
+
             <section class="chat-area" id="chatArea">
 
                 <div class="welcome-screen" id="welcomeScreen">
 
                     <div class="welcome-orb">
-                        <div class="orb-inner">R</div>
+
+                        <div class="orb-inner">
+                            R
+                        </div>
+
                     </div>
 
                     <div class="welcome-status">
+
                         <span></span>
+
                         INTELLIGENCE REDEFINED
+
                     </div>
 
                     <h1>
@@ -136,24 +177,36 @@
 
                     <div class="suggestions">
 
-                        <button class="suggestion" data-prompt="Bantu saya membuat sebuah website modern.">
+                        <button class="suggestion"
+                            data-prompt="Bantu saya membuat website modern.">
+
                             <span>◈</span>
                             Build a website
+
                         </button>
 
-                        <button class="suggestion" data-prompt="Jelaskan sebuah teknologi menarik kepada saya.">
+                        <button class="suggestion"
+                            data-prompt="Jelaskan teknologi menarik kepada saya.">
+
                             <span>✧</span>
                             Explore technology
+
                         </button>
 
-                        <button class="suggestion" data-prompt="Bantu saya menulis kode JavaScript.">
+                        <button class="suggestion"
+                            data-prompt="Bantu saya menulis kode JavaScript.">
+
                             <span>⌘</span>
                             Write some code
+
                         </button>
 
-                        <button class="suggestion" data-prompt="Berikan saya ide proyek digital yang kreatif.">
+                        <button class="suggestion"
+                            data-prompt="Berikan saya ide proyek digital kreatif.">
+
                             <span>✦</span>
                             Generate ideas
+
                         </button>
 
                     </div>
@@ -163,67 +216,157 @@
                 <div class="messages" id="messages"></div>
 
                 <div class="typing-indicator" id="typingIndicator">
+
                     <div class="assistant-avatar">R</div>
+
                     <div class="typing-dots">
+
                         <span></span>
                         <span></span>
                         <span></span>
+
                     </div>
+
                 </div>
 
             </section>
 
-            <!-- BOTTOM -->
+            <!-- COMPOSER -->
+
             <section class="composer-section">
 
-                <!-- MODEL LOCKED -->
                 <div class="model-selector">
 
                     <div class="model-icon">R</div>
 
                     <div class="model-information">
+
                         <b>GPT-6.2 Astra</b>
+
                         <small>OpenAI-compatible · Primary model</small>
+
                     </div>
 
                     <div class="locked-label">
-                        <span>●</span> LOCKED
+                        ● LOCKED
                     </div>
 
                 </div>
 
-                <!-- FILE PREVIEW -->
+                <!-- ATTACHMENT PREVIEW -->
+
                 <div class="attachment-preview" id="attachmentPreview"></div>
 
                 <!-- COMPOSER -->
+
                 <div class="composer" id="composer">
 
-                    <button class="composer-button attach-button" id="attachButton" aria-label="Upload file">
+                    <!-- ATTACH BUTTON -->
+
+                    <button
+                        class="composer-button attach-button"
+                        id="attachButton"
+                        aria-label="Upload attachment">
+
                         ＋
+
                     </button>
+
+                    <!-- UPLOAD MENU -->
+
+                    <div class="upload-menu" id="uploadMenu">
+
+                        <div class="upload-menu-title">
+                            Tambahkan lampiran
+                        </div>
+
+                        <button class="upload-option" id="choosePhoto">
+
+                            <span class="upload-icon">▧</span>
+
+                            <span>
+                                <b>Foto</b>
+                                <small>Pilih gambar dari galeri</small>
+                            </span>
+
+                        </button>
+
+                        <button class="upload-option" id="chooseVideo">
+
+                            <span class="upload-icon">▷</span>
+
+                            <span>
+                                <b>Video</b>
+                                <small>Pilih video dari perangkat</small>
+                            </span>
+
+                        </button>
+
+                        <button class="upload-option" id="chooseFile">
+
+                            <span class="upload-icon">▤</span>
+
+                            <span>
+                                <b>File</b>
+                                <small>Dokumen dan file lainnya</small>
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    <!-- SEPARATE INPUTS -->
+
+                    <input
+                        type="file"
+                        id="photoInput"
+                        accept="image/*"
+                        multiple
+                        hidden
+                    >
+
+                    <input
+                        type="file"
+                        id="videoInput"
+                        accept="video/*"
+                        multiple
+                        hidden
+                    >
 
                     <input
                         type="file"
                         id="fileInput"
-                        hidden
+                        accept=".pdf,.doc,.docx,.txt,.zip,.json,.js,.html,.css,.py,.xlsx,.csv"
                         multiple
+                        hidden
                     >
 
                     <textarea
                         id="messageInput"
                         placeholder="Tanyakan apa saja..."
-                        rows="1"
-                    ></textarea>
+                        rows="1">
+                    </textarea>
 
-                    <button class="composer-button voice-button" id="voiceButton" aria-label="Voice input">
+                    <button
+                        class="composer-button voice-button"
+                        id="voiceButton">
+
                         ♩
+
                     </button>
 
-                    <button class="send-button" id="sendButton" aria-label="Send message">
+                    <button
+                        class="send-button"
+                        id="sendButton">
+
                         <svg viewBox="0 0 24 24">
+
                             <path d="M4 12L20 4L14 20L11 13L4 12Z"></path>
+
                             <path d="M11 13L20 4"></path>
+
                         </svg>
+
                     </button>
 
                 </div>
@@ -239,12 +382,14 @@
     </div>
 
     <!-- MOBILE SCRIM -->
+
     <div class="mobile-scrim" id="mobileScrim"></div>
 
     <!-- TOAST -->
+
     <div class="toast" id="toast"></div>
 
-    <script src="app.js?v=12" defer></script>
+    <script src="app.js?v=13" defer></script>
 
 </body>
 </html>
