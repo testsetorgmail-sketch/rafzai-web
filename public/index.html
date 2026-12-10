@@ -1,180 +1,250 @@
-<!DOCTYPE html><html lang="id">
+<!DOCTYPE html>
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#050505">
-    <meta name="description" content="RafzAi V2 — ruang chat AI multi-model."><title>RafzAi V2</title>
 
-<link rel="stylesheet" href="/style.css">
+    <title>RafzAi V2</title>
 
-</head><body><div class="app-shell"><!-- TOPBAR -->
-<header class="topbar">
+    <meta name="description" content="RafzAi V2 — Intelligent AI Assistant">
 
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Buka menu">
-        <span class="hamburger"></span>
-    </button>
+    <link rel="stylesheet" href="style.css?v=12">
+</head>
 
-    <button class="brand-pill" id="homeBtn">
-        RafzAi <span>V2</span>
-    </button>
+<body>
 
-    <div class="top-actions">
+    <!-- PARTICLE BACKGROUND -->
+    <canvas id="particleCanvas"></canvas>
+    <div class="background-overlay"></div>
 
-        <button class="icon-btn" id="newChatBtn" aria-label="Chat baru">
-            <svg viewBox="0 0 24 24">
-                <path d="M12 5v14M5 12h14"/>
-            </svg>
-        </button>
+    <!-- APP -->
+    <div class="app-container">
 
-        <button class="icon-btn" id="historyBtn" aria-label="Riwayat chat">
-            <svg viewBox="0 0 24 24">
-                <path d="M4 7V3m0 4h4M4.8 7.2A8.5 8.5 0 1 1 3.5 13"/>
-                <path d="M12 7v5l3 2"/>
-            </svg>
-        </button>
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">R</div>
+                    <span>RafzAi <b>V2</b></span>
+                </div>
+
+                <button class="icon-button close-sidebar" id="closeSidebar">✕</button>
+            </div>
+
+            <button class="new-chat-button" id="newChat">
+                <span>＋</span>
+                New conversation
+            </button>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <button class="sidebar-item active" id="homeButton">
+                <span>◈</span> New Chat
+            </button>
+
+            <button class="sidebar-item" id="historyButton">
+                <span>◷</span> History
+            </button>
+
+            <div class="history-list" id="historyList"></div>
+
+            <div class="sidebar-bottom">
+                <div class="profile-card">
+                    <div class="profile-avatar">R</div>
+                    <div>
+                        <b>RafzDev</b>
+                        <small>Personal Workspace</small>
+                    </div>
+                    <span class="profile-dot"></span>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="top-header">
+
+                <div class="header-left">
+
+                    <button class="icon-button menu-button" id="menuButton">
+                        ☰
+                    </button>
+
+                    <div class="header-brand">
+                        RafzAi <span>V2</span>
+                    </div>
+
+                </div>
+
+                <div class="header-actions">
+
+                    <button class="icon-button" id="newChatTop" aria-label="New chat">
+                        ＋
+                    </button>
+
+                    <button class="icon-button" id="historyTop" aria-label="History">
+                        ◷
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- ONLINE BAR -->
+            <div class="system-bar">
+
+                <div class="system-left">
+                    <span class="online-indicator"></span>
+                    <span>RAFZ AI SYSTEM ONLINE</span>
+                </div>
+
+                <div class="system-right">
+                    <span class="system-divider"></span>
+                    <span>MONOCHROME EDITION</span>
+                </div>
+
+            </div>
+
+            <!-- CHAT AREA -->
+            <section class="chat-area" id="chatArea">
+
+                <div class="welcome-screen" id="welcomeScreen">
+
+                    <div class="welcome-orb">
+                        <div class="orb-inner">R</div>
+                    </div>
+
+                    <div class="welcome-status">
+                        <span></span>
+                        INTELLIGENCE REDEFINED
+                    </div>
+
+                    <h1>
+                        Think beyond.<br>
+                        <span>Create anything.</span>
+                    </h1>
+
+                    <p>
+                        Welcome to RafzAi. Your intelligent
+                        workspace for ideas, creativity, and discovery.
+                    </p>
+
+                    <div class="suggestions">
+
+                        <button class="suggestion" data-prompt="Bantu saya membuat sebuah website modern.">
+                            <span>◈</span>
+                            Build a website
+                        </button>
+
+                        <button class="suggestion" data-prompt="Jelaskan sebuah teknologi menarik kepada saya.">
+                            <span>✧</span>
+                            Explore technology
+                        </button>
+
+                        <button class="suggestion" data-prompt="Bantu saya menulis kode JavaScript.">
+                            <span>⌘</span>
+                            Write some code
+                        </button>
+
+                        <button class="suggestion" data-prompt="Berikan saya ide proyek digital yang kreatif.">
+                            <span>✦</span>
+                            Generate ideas
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="messages" id="messages"></div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="assistant-avatar">R</div>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- BOTTOM -->
+            <section class="composer-section">
+
+                <!-- MODEL LOCKED -->
+                <div class="model-selector">
+
+                    <div class="model-icon">R</div>
+
+                    <div class="model-information">
+                        <b>GPT-6.2 Astra</b>
+                        <small>OpenAI-compatible · Primary model</small>
+                    </div>
+
+                    <div class="locked-label">
+                        <span>●</span> LOCKED
+                    </div>
+
+                </div>
+
+                <!-- FILE PREVIEW -->
+                <div class="attachment-preview" id="attachmentPreview"></div>
+
+                <!-- COMPOSER -->
+                <div class="composer" id="composer">
+
+                    <button class="composer-button attach-button" id="attachButton" aria-label="Upload file">
+                        ＋
+                    </button>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        hidden
+                        multiple
+                    >
+
+                    <textarea
+                        id="messageInput"
+                        placeholder="Tanyakan apa saja..."
+                        rows="1"
+                    ></textarea>
+
+                    <button class="composer-button voice-button" id="voiceButton" aria-label="Voice input">
+                        ♩
+                    </button>
+
+                    <button class="send-button" id="sendButton" aria-label="Send message">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 12L20 4L14 20L11 13L4 12Z"></path>
+                            <path d="M11 13L20 4"></path>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <div class="disclaimer">
+                    RafzAi dapat membuat kesalahan. Periksa kembali informasi penting.
+                </div>
+
+            </section>
+
+        </main>
 
     </div>
-</header>
 
+    <!-- MOBILE SCRIM -->
+    <div class="mobile-scrim" id="mobileScrim"></div>
 
-<!-- SIDEBAR -->
-<aside class="drawer" id="drawer">
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
 
-    <div class="drawer-head">
-        <strong>RafzAi V2</strong>
+    <script src="app.js?v=12" defer></script>
 
-        <button class="icon-btn close-btn" id="closeDrawer">
-            ×
-        </button>
-    </div>
-
-    <div class="drawer-section-label">
-        PILIH MODEL AI
-    </div>
-
-    <div id="drawerModels" class="model-list"></div>
-
-    <div class="drawer-foot">
-        API key disimpan aman di Cloudflare Worker.
-    </div>
-
-</aside>
-
-<div class="scrim" id="scrim"></div>
-
-
-<!-- MAIN -->
-<main class="main-area">
-
-    <section class="welcome" id="welcome">
-
-        <div class="welcome-mark">R</div>
-
-        <h1>Apa yang bisa saya bantu?</h1>
-
-        <p>
-            Pilih model AI, lalu mulai percakapan.
-        </p>
-
-    </section>
-
-    <section
-        class="chat-feed"
-        id="chatFeed"
-        aria-live="polite">
-    </section>
-
-</main>
-
-
-<!-- COMPOSER -->
-<footer class="composer-wrap">
-
-    <div class="model-control-wrap">
-
-        <button
-            class="model-select"
-            id="modelSelect"
-            aria-haspopup="listbox"
-            aria-expanded="false">
-
-            <span class="model-dot" id="activeDot">✳</span>
-
-            <span id="activeModelName">
-                Claude Fable 5.2
-            </span>
-
-            <svg class="chevron" viewBox="0 0 20 20">
-                <path d="m5 7 5 5 5-5"/>
-            </svg>
-
-        </button>
-
-        <div
-            class="model-popover"
-            id="modelPopover"
-            role="listbox">
-        </div>
-
-    </div>
-
-
-    <form class="composer" id="chatForm">
-
-        <button
-            type="button"
-            class="plus-btn"
-            id="attachBtn"
-            aria-label="Lampirkan file">
-            +
-        </button>
-
-        <input
-            type="file"
-            id="fileInput"
-            hidden
-            accept="image/*,.txt,.pdf,.doc,.docx">
-
-        <textarea
-            id="promptInput"
-            rows="1"
-            placeholder="Tanyakan apa saja..."
-            aria-label="Pesan">
-        </textarea>
-
-        <button
-            type="button"
-            class="mic-btn"
-            id="micBtn"
-            aria-label="Input suara">
-
-            <svg viewBox="0 0 24 24">
-                <rect x="9" y="3" width="6" height="12" rx="3"/>
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/>
-            </svg>
-
-        </button>
-
-        <button
-            type="submit"
-            class="send-btn"
-            id="sendBtn"
-            aria-label="Kirim">
-
-            <svg viewBox="0 0 24 24">
-                <path d="M4 12 20 4l-5 16-3-7-8-1Z"/>
-                <path d="m12 13 8-9"/>
-            </svg>
-
-        </button>
-
-    </form>
-
-    <div class="disclaimer">
-        RafzAi dapat membuat kesalahan. Periksa kembali informasi penting.
-    </div>
-
-</footer>
-
-</div><!-- APP SCRIPT --><script src="/app.js"></script></body>
+</body>
 </html>
