@@ -1,28 +1,27 @@
 // ==========================================
-// RAFZ AI V2 — MONOCHROME EDITION
-// Version 12.0
+// RAFZ AI V2
+// VERSION 13.0
+// MONOCHROME EXPERIENCE
 // ==========================================
 
 "use strict";
 
-// ==========================================
 // CONFIGURATION
-// ==========================================
 
 const CONFIG = {
     API_URL: "/api/chat",
     MODEL: "gpt-6.2-astra",
-    MODEL_NAME: "GPT-6.2 Astra",
+
     STORAGE_KEY: "rafzai_v2_history",
+
     MAX_HISTORY: 30,
     MAX_FILE_SIZE: 10 * 1024 * 1024,
+
     PARTICLE_COUNT: 65,
     PARTICLE_DISTANCE: 125
 };
 
-// ==========================================
 // DOM
-// ==========================================
 
 const $ = id => document.getElementById(id);
 
@@ -38,8 +37,13 @@ const welcomeScreen = $("welcomeScreen");
 const messageInput = $("messageInput");
 const sendButton = $("sendButton");
 
-const fileInput = $("fileInput");
 const attachButton = $("attachButton");
+const uploadMenu = $("uploadMenu");
+
+const photoInput = $("photoInput");
+const videoInput = $("videoInput");
+const fileInput = $("fileInput");
+
 const attachmentPreview = $("attachmentPreview");
 
 const typingIndicator = $("typingIndicator");
@@ -47,26 +51,23 @@ const historyList = $("historyList");
 
 const toastElement = $("toast");
 
-// ==========================================
 // STATE
-// ==========================================
 
 let messages = [];
 let attachments = [];
+
 let currentChatId = null;
 let chatHistory = [];
+
 let isLoading = false;
 let toastTimer = null;
 
-// ==========================================
 // TOAST
-// ==========================================
 
 function showToast(message) {
 
-    if (!toastElement) return;
-
     toastElement.textContent = message;
+
     toastElement.classList.add("show");
 
     clearTimeout(toastTimer);
@@ -77,13 +78,12 @@ function showToast(message) {
 
 }
 
-// ==========================================
 // SIDEBAR
-// ==========================================
 
 function setSidebar(open) {
 
     sidebar.classList.toggle("open", open);
+
     mobileScrim.classList.toggle("active", open);
 
 }
@@ -100,16 +100,16 @@ mobileScrim.addEventListener("click", () => {
     setSidebar(false);
 });
 
-// ==========================================
 // NEW CHAT
-// ==========================================
 
 function newChat() {
 
     if (isLoading) return;
 
     messages = [];
+
     attachments = [];
+
     currentChatId = null;
 
     messagesContainer.innerHTML = "";
@@ -118,10 +118,13 @@ function newChat() {
 
     typingIndicator.classList.remove("active");
 
+    messageInput.value = "";
+
+    messageInput.style.height = "auto";
+
     renderAttachments();
 
-    messageInput.value = "";
-    messageInput.style.height = "auto";
+    closeUploadMenu();
 
     setSidebar(false);
 
@@ -130,21 +133,12 @@ function newChat() {
 }
 
 $("newChat").addEventListener("click", newChat);
+
 $("newChatTop").addEventListener("click", newChat);
+
 $("homeButton").addEventListener("click", newChat);
 
-// ==========================================
-// MODEL LOCK
-// ==========================================
-
-// Model selection is intentionally disabled.
-// Only GPT-6.2 Astra is available.
-
-console.log("Active model:", CONFIG.MODEL_NAME);
-
-// ==========================================
-// SAFE TEXT RENDERING
-// ==========================================
+// ESCAPE HTML
 
 function escapeHTML(text) {
 
@@ -158,9 +152,7 @@ function escapeHTML(text) {
 
 }
 
-// ==========================================
 // MESSAGE FORMATTER
-// ==========================================
 
 function formatMessage(text) {
 
@@ -181,18 +173,13 @@ function formatMessage(text) {
         "<strong>$1</strong>"
     );
 
-    output = output.replace(
-        /\n/g,
-        "<br>"
-    );
+    output = output.replace(/\n/g, "<br>");
 
     return output;
 
 }
 
-// ==========================================
 // ADD MESSAGE
-// ==========================================
 
 function addMessage(role, content) {
 
@@ -209,14 +196,17 @@ function addMessage(role, content) {
     avatar.textContent = role === "user" ? "U" : "R";
 
     const messageContent = document.createElement("div");
+
     messageContent.className = "message-content";
 
     const text = document.createElement("div");
+
     text.className = "message-text";
 
     text.innerHTML = formatMessage(content);
 
     const time = document.createElement("div");
+
     time.className = "message-time";
 
     time.textContent = new Date().toLocaleTimeString(
@@ -228,9 +218,11 @@ function addMessage(role, content) {
     );
 
     messageContent.appendChild(text);
+
     messageContent.appendChild(time);
 
     wrapper.appendChild(avatar);
+
     wrapper.appendChild(messageContent);
 
     messagesContainer.appendChild(wrapper);
@@ -241,30 +233,305 @@ function addMessage(role, content) {
 
 }
 
-// ==========================================
 // SCROLL
-// ==========================================
 
 function scrollToBottom() {
 
     requestAnimationFrame(() => {
+
         chatArea.scrollTo({
             top: chatArea.scrollHeight,
             behavior: "smooth"
         });
+
     });
 
 }
 
-// ==========================================
-// TYPING INDICATOR
-// ==========================================
+// SCROLL REVEAL
+
+let scrollTicking = false;
+
+chatArea.addEventListener("scroll", () => {
+
+    if (scrollTicking) return;
+
+    scrollTicking = true;
+
+    requestAnimationFrame(() => {
+
+        document.querySelectorAll(".message").forEach(item => {
+
+            const rect = item.getBoundingClientRect();
+
+            if (
+                rect.top < window.innerHeight &&
+                rect.bottom > 0
+            ) {
+
+                item.classList.add("visible");
+
+            }
+
+        });
+
+        scrollTicking = false;
+
+    });
+
+}, { passive: true });
+
+// TYPING
 
 function setTyping(active) {
 
     typingIndicator.classList.toggle("active", active);
 
     if (active) scrollToBottom();
+
+}
+
+// ==========================================
+// UPLOAD MENU
+// ==========================================
+
+function openUploadMenu() {
+
+    uploadMenu.classList.add("active");
+
+    attachButton.classList.add("active");
+
+}
+
+function closeUploadMenu() {
+
+    uploadMenu.classList.remove("active");
+
+    attachButton.classList.remove("active");
+
+}
+
+attachButton.addEventListener("click", event => {
+
+    event.stopPropagation();
+
+    const isOpen = uploadMenu.classList.contains("active");
+
+    if (isOpen) {
+        closeUploadMenu();
+    } else {
+        openUploadMenu();
+    }
+
+});
+
+uploadMenu.addEventListener("click", event => {
+    event.stopPropagation();
+});
+
+document.addEventListener("click", event => {
+
+    if (
+        !uploadMenu.contains(event.target) &&
+        event.target !== attachButton
+    ) {
+
+        closeUploadMenu();
+
+    }
+
+});
+
+// OPEN PHOTO
+
+$("choosePhoto").addEventListener("click", () => {
+
+    closeUploadMenu();
+
+    photoInput.click();
+
+});
+
+// OPEN VIDEO
+
+$("chooseVideo").addEventListener("click", () => {
+
+    closeUploadMenu();
+
+    videoInput.click();
+
+});
+
+// OPEN FILE
+
+$("chooseFile").addEventListener("click", () => {
+
+    closeUploadMenu();
+
+    fileInput.click();
+
+});
+
+// ==========================================
+// FILE HANDLING
+// ==========================================
+
+function addFiles(selectedFiles, type) {
+
+    Array.from(selectedFiles).forEach(file => {
+
+        if (file.size > CONFIG.MAX_FILE_SIZE) {
+
+            showToast(
+                `${file.name} terlalu besar. Maksimal 10 MB.`
+            );
+
+            return;
+
+        }
+
+        const exists = attachments.some(item =>
+            item.name === file.name &&
+            item.size === file.size
+        );
+
+        if (exists) return;
+
+        if (type === "photo" && !file.type.startsWith("image/")) {
+            return;
+        }
+
+        if (type === "video" && !file.type.startsWith("video/")) {
+            return;
+        }
+
+        attachments.push(file);
+
+    });
+
+    renderAttachments();
+
+}
+
+photoInput.addEventListener("change", event => {
+
+    addFiles(event.target.files, "photo");
+
+    photoInput.value = "";
+
+});
+
+videoInput.addEventListener("change", event => {
+
+    addFiles(event.target.files, "video");
+
+    videoInput.value = "";
+
+});
+
+fileInput.addEventListener("change", event => {
+
+    addFiles(event.target.files, "file");
+
+    fileInput.value = "";
+
+});
+
+// FILE SIZE
+
+function formatFileSize(size) {
+
+    if (size < 1024 * 1024) {
+
+        return Math.round(size / 1024) + " KB";
+
+    }
+
+    return (size / (1024 * 1024)).toFixed(1) + " MB";
+
+}
+
+// ==========================================
+// RENDER ATTACHMENTS
+// ==========================================
+
+function renderAttachments() {
+
+    attachmentPreview.innerHTML = "";
+
+    attachments.forEach((file, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "attachment-item";
+
+        let icon = "▤";
+
+        if (file.type.startsWith("image/")) icon = "▧";
+
+        if (file.type.startsWith("video/")) icon = "▷";
+
+        if (file.type.startsWith("image/")) {
+
+            const image = document.createElement("img");
+
+            image.className = "attachment-thumb";
+
+            image.src = URL.createObjectURL(file);
+
+            item.appendChild(image);
+
+        } else {
+
+            const symbol = document.createElement("div");
+
+            symbol.className = "attachment-symbol";
+
+            symbol.textContent = icon;
+
+            item.appendChild(symbol);
+
+        }
+
+        const info = document.createElement("div");
+
+        info.className = "attachment-info";
+
+        const name = document.createElement("b");
+
+        name.textContent = file.name;
+
+        const size = document.createElement("small");
+
+        size.textContent = formatFileSize(file.size);
+
+        info.appendChild(name);
+
+        info.appendChild(size);
+
+        const remove = document.createElement("button");
+
+        remove.className = "attachment-remove";
+
+        remove.type = "button";
+
+        remove.textContent = "×";
+
+        remove.addEventListener("click", () => {
+
+            attachments.splice(index, 1);
+
+            renderAttachments();
+
+        });
+
+        item.appendChild(info);
+
+        item.appendChild(remove);
+
+        attachmentPreview.appendChild(item);
+
+    });
 
 }
 
@@ -281,15 +548,14 @@ async function sendMessage() {
     if (!text && attachments.length === 0) return;
 
     if (!text && attachments.length > 0) {
+
         showToast("Tambahkan pesan untuk mengirim lampiran.");
+
         return;
+
     }
 
     let userContent = text;
-
-    // Preserve the existing backend message format.
-    // The existing backend receives text messages.
-    // File contents are not transmitted by this interface.
 
     if (attachments.length > 0) {
 
@@ -309,12 +575,15 @@ async function sendMessage() {
     addMessage("user", userContent);
 
     messageInput.value = "";
+
     messageInput.style.height = "auto";
 
     attachments = [];
+
     renderAttachments();
 
     isLoading = true;
+
     sendButton.disabled = true;
 
     setTyping(true);
@@ -332,6 +601,7 @@ async function sendMessage() {
             body: JSON.stringify({
 
                 model: CONFIG.MODEL,
+
                 messages: messages
 
             })
@@ -351,14 +621,19 @@ async function sendMessage() {
         }
 
         if (!data.reply) {
+
             throw new Error("Respons AI tidak ditemukan.");
+
         }
 
         const reply = String(data.reply);
 
         messages.push({
+
             role: "assistant",
+
             content: reply
+
         });
 
         setTyping(false);
@@ -383,6 +658,7 @@ async function sendMessage() {
     } finally {
 
         isLoading = false;
+
         sendButton.disabled = false;
 
         messageInput.focus();
@@ -391,15 +667,11 @@ async function sendMessage() {
 
 }
 
-// ==========================================
 // SEND BUTTON
-// ==========================================
 
 sendButton.addEventListener("click", sendMessage);
 
-// ==========================================
-// ENTER TO SEND
-// ==========================================
+// ENTER
 
 messageInput.addEventListener("keydown", event => {
 
@@ -416,9 +688,7 @@ messageInput.addEventListener("keydown", event => {
 
 });
 
-// ==========================================
-// AUTO RESIZE INPUT
-// ==========================================
+// AUTO RESIZE
 
 messageInput.addEventListener("input", () => {
 
@@ -429,9 +699,7 @@ messageInput.addEventListener("input", () => {
 
 });
 
-// ==========================================
 // SUGGESTIONS
-// ==========================================
 
 document.querySelectorAll(".suggestion").forEach(button => {
 
@@ -450,86 +718,7 @@ document.querySelectorAll(".suggestion").forEach(button => {
 });
 
 // ==========================================
-// FILE UPLOAD
-// ==========================================
-
-attachButton.addEventListener("click", () => {
-    fileInput.click();
-});
-
-fileInput.addEventListener("change", event => {
-
-    const selectedFiles = Array.from(event.target.files || []);
-
-    selectedFiles.forEach(file => {
-
-        if (file.size > CONFIG.MAX_FILE_SIZE) {
-
-            showToast(`${file.name} terlalu besar. Maksimal 10 MB.`);
-
-            return;
-
-        }
-
-        if (
-            attachments.some(item =>
-                item.name === file.name &&
-                item.size === file.size
-            )
-        ) return;
-
-        attachments.push(file);
-
-    });
-
-    renderAttachments();
-
-    fileInput.value = "";
-
-});
-
-// ==========================================
-// RENDER ATTACHMENTS
-// ==========================================
-
-function renderAttachments() {
-
-    attachmentPreview.innerHTML = "";
-
-    attachments.forEach((file, index) => {
-
-        const item = document.createElement("div");
-
-        item.className = "attachment-item";
-
-        const name = document.createElement("span");
-        name.textContent = file.name;
-
-        const remove = document.createElement("button");
-
-        remove.type = "button";
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", "Remove attachment");
-
-        remove.addEventListener("click", () => {
-
-            attachments.splice(index, 1);
-
-            renderAttachments();
-
-        });
-
-        item.appendChild(name);
-        item.appendChild(remove);
-
-        attachmentPreview.appendChild(item);
-
-    });
-
-}
-
-// ==========================================
-// LOCAL CHAT HISTORY
+// HISTORY
 // ==========================================
 
 function loadHistory() {
@@ -548,7 +737,7 @@ function loadHistory() {
             chatHistory = [];
         }
 
-    } catch (error) {
+    } catch {
 
         chatHistory = [];
 
@@ -558,18 +747,13 @@ function loadHistory() {
 
 }
 
-// ==========================================
-// SAVE HISTORY
-// ==========================================
-
 function saveCurrentChat() {
 
     if (messages.length === 0) return;
 
     if (!currentChatId) {
 
-        currentChatId =
-            Date.now().toString();
+        currentChatId = Date.now().toString();
 
     }
 
@@ -588,8 +772,11 @@ function saveCurrentChat() {
     const chatData = {
 
         id: currentChatId,
-        title: title,
-        messages: messages,
+
+        title,
+
+        messages,
+
         updatedAt: Date.now()
 
     };
@@ -616,7 +803,7 @@ function saveCurrentChat() {
             JSON.stringify(chatHistory)
         );
 
-    } catch (error) {
+    } catch {
 
         showToast("Penyimpanan riwayat penuh.");
 
@@ -625,10 +812,6 @@ function saveCurrentChat() {
     renderHistory();
 
 }
-
-// ==========================================
-// RENDER HISTORY
-// ==========================================
 
 function renderHistory() {
 
@@ -639,6 +822,7 @@ function renderHistory() {
         const button = document.createElement("button");
 
         button.className = "history-entry";
+
         button.textContent = chat.title || "Conversation";
 
         button.addEventListener("click", () => {
@@ -653,10 +837,6 @@ function renderHistory() {
 
 }
 
-// ==========================================
-// OPEN HISTORY
-// ==========================================
-
 function openHistory(id) {
 
     const chat = chatHistory.find(
@@ -668,8 +848,11 @@ function openHistory(id) {
     currentChatId = chat.id;
 
     messages = chat.messages.map(item => ({
+
         role: item.role,
+
         content: item.content
+
     }));
 
     messagesContainer.innerHTML = "";
@@ -691,10 +874,6 @@ function openHistory(id) {
 
 }
 
-// ==========================================
-// HISTORY BUTTON
-// ==========================================
-
 function showHistory() {
 
     setSidebar(true);
@@ -708,6 +887,7 @@ function showHistory() {
 }
 
 $("historyButton").addEventListener("click", showHistory);
+
 $("historyTop").addEventListener("click", showHistory);
 
 // ==========================================
@@ -725,7 +905,9 @@ if (SpeechRecognition) {
     recognition = new SpeechRecognition();
 
     recognition.lang = "id-ID";
+
     recognition.continuous = false;
+
     recognition.interimResults = false;
 
     recognition.onresult = event => {
@@ -765,7 +947,7 @@ $("voiceButton").addEventListener("click", () => {
 
         showToast("Mendengarkan suara...");
 
-    } catch (error) {
+    } catch {
 
         showToast("Voice input sedang digunakan.");
 
@@ -774,12 +956,13 @@ $("voiceButton").addEventListener("click", () => {
 });
 
 // ==========================================
-// ABSTRACT PARTICLE SYSTEM
+// PARTICLE SYSTEM
 // ==========================================
 
 (function initParticles() {
 
     const canvas = $("particleCanvas");
+
     const ctx = canvas.getContext("2d");
 
     let width = 0;
@@ -799,12 +982,15 @@ $("voiceButton").addEventListener("click", () => {
         );
 
         width = window.innerWidth;
+
         height = window.innerHeight;
 
         canvas.width = width * dpr;
+
         canvas.height = height * dpr;
 
         canvas.style.width = width + "px";
+
         canvas.style.height = height + "px";
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -827,11 +1013,13 @@ $("voiceButton").addEventListener("click", () => {
             particles.push({
 
                 x: Math.random() * width,
+
                 y: Math.random() * height,
 
                 radius: Math.random() * 1.5 + .5,
 
                 vx: (Math.random() - .5) * .35,
+
                 vy: (Math.random() - .5) * .35,
 
                 alpha: Math.random() * .45 + .2
@@ -851,19 +1039,24 @@ $("voiceButton").addEventListener("click", () => {
             if (!reducedMotion) {
 
                 particle.x += particle.vx;
+
                 particle.y += particle.vy;
 
-                if (particle.x < 0 || particle.x > width) {
+                if (
+                    particle.x < 0 ||
+                    particle.x > width
+                ) {
                     particle.vx *= -1;
                 }
 
-                if (particle.y < 0 || particle.y > height) {
+                if (
+                    particle.y < 0 ||
+                    particle.y > height
+                ) {
                     particle.vy *= -1;
                 }
 
             }
-
-            // PARTICLE DOT
 
             ctx.beginPath();
 
@@ -880,20 +1073,25 @@ $("voiceButton").addEventListener("click", () => {
 
             ctx.fill();
 
-            // CONNECTION LINES
-
-            for (let j = index + 1; j < particles.length; j++) {
+            for (
+                let j = index + 1;
+                j < particles.length;
+                j++
+            ) {
 
                 const other = particles[j];
 
                 const dx = particle.x - other.x;
+
                 const dy = particle.y - other.y;
 
                 const distance = Math.sqrt(
                     dx * dx + dy * dy
                 );
 
-                if (distance < CONFIG.PARTICLE_DISTANCE) {
+                if (
+                    distance < CONFIG.PARTICLE_DISTANCE
+                ) {
 
                     const opacity =
                         (1 - distance / CONFIG.PARTICLE_DISTANCE) * .13;
@@ -930,6 +1128,7 @@ $("voiceButton").addEventListener("click", () => {
     window.addEventListener("resize", resize);
 
     resize();
+
     draw();
 
 })();
@@ -947,14 +1146,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "background:#fff;color:#000;padding:9px 15px;font-weight:bold;border-radius:7px;"
     );
 
-    console.log(
-        "%c MONOCHROME EDITION INITIALIZED ",
-        "color:#aaa;font-size:11px;"
-    );
+    console.log("Version 13.0 initialized.");
 
-    console.log(
-        "Active model:",
-        CONFIG.MODEL
-    );
+    console.log("Active model:", CONFIG.MODEL);
 
 });
