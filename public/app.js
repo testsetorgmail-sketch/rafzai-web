@@ -1,68 +1,24 @@
+// ==========================================
+// RAFZ AI V2 — MONOCHROME EDITION
+// Version 12.0
+// ==========================================
+
 "use strict";
 
 // ==========================================
-// RAFZ AI V2 — MAIN APPLICATION
+// CONFIGURATION
 // ==========================================
 
-const MODELS = [
-{
-id: "claude-fable-5.2",
-name: "Claude Fable 5.2",
-short: "Claude",
-logo: "/logos/claude.svg",
-color: "#d97858",
-desc: "Anthropic-compatible"
-},
-{
-id: "gpt-6.2-astra",
-name: "GPT-6.2 Astra",
-short: "GPT",
-logo: "/logos/gpt.svg",
-color: "#111111",
-desc: "OpenAI-compatible"
-},
-{
-id: "kimi-k3.1-pro",
-name: "Kimi K3.1 Pro",
-short: "Kimi",
-logo: "/logos/kimi.svg",
-color: "#161616",
-desc: "OpenAI-compatible"
-},
-{
-id: "glm-5.4",
-name: "GLM 5.4",
-short: "GLM",
-logo: "/logos/glm.svg",
-color: "#111111",
-desc: "OpenAI-compatible"
-},
-{
-id: "qwen4-max",
-name: "Qwen4 Max",
-short: "Qwen",
-logo: "/logos/qwen.svg",
-color: "#3155e9",
-desc: "OpenAI-compatible"
-},
-{
-id: "deepseek-v4.1-flash-1017",
-name: "DeepSeek V4.1 Flash 1017",
-short: "DeepSeek",
-logo: "/logos/deepseek.svg",
-color: "#fff",
-desc: "OpenAI-compatible"
-}
-];
-
-// ==========================================
-// STATE
-// ==========================================
-
-let selected = MODELS[0].id;
-let messages = [];
-let busy = false;
-let attachedFiles = [];
+const CONFIG = {
+    API_URL: "/api/chat",
+    MODEL: "gpt-6.2-astra",
+    MODEL_NAME: "GPT-6.2 Astra",
+    STORAGE_KEY: "rafzai_v2_history",
+    MAX_HISTORY: 30,
+    MAX_FILE_SIZE: 10 * 1024 * 1024,
+    PARTICLE_COUNT: 65,
+    PARTICLE_DISTANCE: 125
+};
 
 // ==========================================
 // DOM
@@ -70,151 +26,79 @@ let attachedFiles = [];
 
 const $ = id => document.getElementById(id);
 
-const feed = $("chatFeed");
-const welcome = $("welcome");
-const input = $("promptInput");
+const sidebar = $("sidebar");
+const menuButton = $("menuButton");
+const closeSidebar = $("closeSidebar");
+const mobileScrim = $("mobileScrim");
+
+const messagesContainer = $("messages");
+const chatArea = $("chatArea");
+const welcomeScreen = $("welcomeScreen");
+
+const messageInput = $("messageInput");
+const sendButton = $("sendButton");
+
+const fileInput = $("fileInput");
+const attachButton = $("attachButton");
+const attachmentPreview = $("attachmentPreview");
+
+const typingIndicator = $("typingIndicator");
+const historyList = $("historyList");
+
+const toastElement = $("toast");
 
 // ==========================================
-// MODEL SYSTEM
+// STATE
 // ==========================================
 
-function getModel(id) {
-return MODELS.find(m => m.id === id) || MODELS[0];
+let messages = [];
+let attachments = [];
+let currentChatId = null;
+let chatHistory = [];
+let isLoading = false;
+let toastTimer = null;
+
+// ==========================================
+// TOAST
+// ==========================================
+
+function showToast(message) {
+
+    if (!toastElement) return;
+
+    toastElement.textContent = message;
+    toastElement.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toastElement.classList.remove("show");
+    }, 2800);
+
 }
 
-function selectModel(id) {
+// ==========================================
+// SIDEBAR
+// ==========================================
 
-selected = id;
+function setSidebar(open) {
 
-const m = getModel(id);
+    sidebar.classList.toggle("open", open);
+    mobileScrim.classList.toggle("active", open);
 
-$("activeModelName").textContent = m.name;
+}
 
-$("activeDot").innerHTML =
-    `<img src="${m.logo}" alt="">`;
-
-$("activeDot").style.background = "transparent";
-
-document.querySelectorAll(".model-option").forEach(el => {
-
-    el.classList.toggle(
-        "selected",
-        el.dataset.id === id
-    );
-
+menuButton.addEventListener("click", () => {
+    setSidebar(true);
 });
 
-$("modelPopover").classList.remove("open");
-
-$("modelSelect").setAttribute(
-    "aria-expanded",
-    "false"
-);
-
-}
-
-function optionHTML(m) {
-
-return `
-    <button
-        class="model-option ${m.id === selected ? "selected" : ""}"
-        data-id="${m.id}"
-        role="option">
-
-        <span
-            class="model-logo"
-            style="background:${m.color}">
-
-            <img src="${m.logo}" alt="">
-
-        </span>
-
-        <span>
-            <strong>${m.name}</strong>
-            <small>${m.desc}</small>
-        </span>
-
-    </button>
-`;
-
-}
-
-function renderModels() {
-
-$("modelPopover").innerHTML =
-    MODELS.map(optionHTML).join("");
-
-$("drawerModels").innerHTML =
-    MODELS.map(optionHTML).join("");
-
-document.querySelectorAll(".model-option").forEach(el => {
-
-    el.addEventListener("click", () => {
-
-        selectModel(el.dataset.id);
-
-        closeDrawer();
-
-    });
-
+closeSidebar.addEventListener("click", () => {
+    setSidebar(false);
 });
 
-selectModel(selected);
-
-}
-
-// ==========================================
-// CHAT UI
-// ==========================================
-
-function showChat() {
-
-welcome.classList.add("hidden");
-
-feed.classList.add("active");
-
-}
-
-function addMessage(role, content) {
-
-const message = document.createElement("article");
-
-message.className = `message ${role}`;
-
-const avatar = document.createElement("div");
-
-avatar.className = "avatar";
-
-if (role === "user") {
-
-    avatar.textContent = "U";
-
-} else {
-
-    const logo = document.createElement("img");
-
-    logo.src = getModel(selected).logo;
-    logo.alt = "";
-
-    avatar.appendChild(logo);
-
-}
-
-const body = document.createElement("div");
-
-body.className = "message-body";
-
-body.textContent = content;
-
-message.append(avatar, body);
-
-feed.appendChild(message);
-
-feed.scrollTop = feed.scrollHeight;
-
-return body;
-
-}
+mobileScrim.addEventListener("click", () => {
+    setSidebar(false);
+});
 
 // ==========================================
 // NEW CHAT
@@ -222,25 +106,165 @@ return body;
 
 function newChat() {
 
-if (busy) return;
+    if (isLoading) return;
 
-messages = [];
+    messages = [];
+    attachments = [];
+    currentChatId = null;
 
-attachedFiles = [];
+    messagesContainer.innerHTML = "";
 
-feed.innerHTML = "";
+    welcomeScreen.style.display = "block";
 
-feed.classList.remove("active");
+    typingIndicator.classList.remove("active");
 
-welcome.classList.remove("hidden");
+    renderAttachments();
 
-input.value = "";
+    messageInput.value = "";
+    messageInput.style.height = "auto";
 
-$("fileInput").value = "";
+    setSidebar(false);
 
-input.style.height = "auto";
+    showToast("New conversation started.");
 
-input.focus();
+}
+
+$("newChat").addEventListener("click", newChat);
+$("newChatTop").addEventListener("click", newChat);
+$("homeButton").addEventListener("click", newChat);
+
+// ==========================================
+// MODEL LOCK
+// ==========================================
+
+// Model selection is intentionally disabled.
+// Only GPT-6.2 Astra is available.
+
+console.log("Active model:", CONFIG.MODEL_NAME);
+
+// ==========================================
+// SAFE TEXT RENDERING
+// ==========================================
+
+function escapeHTML(text) {
+
+    return String(text).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+}
+
+// ==========================================
+// MESSAGE FORMATTER
+// ==========================================
+
+function formatMessage(text) {
+
+    let output = escapeHTML(text);
+
+    output = output.replace(
+        /```([\s\S]*?)```/g,
+        (_, code) => `<pre><code>${code.trim()}</code></pre>`
+    );
+
+    output = output.replace(
+        /`([^`]+)`/g,
+        "<code>$1</code>"
+    );
+
+    output = output.replace(
+        /\*\*(.*?)\*\*/g,
+        "<strong>$1</strong>"
+    );
+
+    output = output.replace(
+        /\n/g,
+        "<br>"
+    );
+
+    return output;
+
+}
+
+// ==========================================
+// ADD MESSAGE
+// ==========================================
+
+function addMessage(role, content) {
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = `message ${role}`;
+
+    const avatar = document.createElement("div");
+
+    avatar.className = role === "user"
+        ? "user-avatar"
+        : "assistant-avatar";
+
+    avatar.textContent = role === "user" ? "U" : "R";
+
+    const messageContent = document.createElement("div");
+    messageContent.className = "message-content";
+
+    const text = document.createElement("div");
+    text.className = "message-text";
+
+    text.innerHTML = formatMessage(content);
+
+    const time = document.createElement("div");
+    time.className = "message-time";
+
+    time.textContent = new Date().toLocaleTimeString(
+        "id-ID",
+        {
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+
+    messageContent.appendChild(text);
+    messageContent.appendChild(time);
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(messageContent);
+
+    messagesContainer.appendChild(wrapper);
+
+    welcomeScreen.style.display = "none";
+
+    scrollToBottom();
+
+}
+
+// ==========================================
+// SCROLL
+// ==========================================
+
+function scrollToBottom() {
+
+    requestAnimationFrame(() => {
+        chatArea.scrollTo({
+            top: chatArea.scrollHeight,
+            behavior: "smooth"
+        });
+    });
+
+}
+
+// ==========================================
+// TYPING INDICATOR
+// ==========================================
+
+function setTyping(active) {
+
+    typingIndicator.classList.toggle("active", active);
+
+    if (active) scrollToBottom();
 
 }
 
@@ -248,318 +272,689 @@ input.focus();
 // SEND MESSAGE
 // ==========================================
 
-async function sendMessage(text) {
+async function sendMessage() {
 
-if (!text.trim() || busy) return;
+    if (isLoading) return;
 
-const clean = text.trim();
+    const text = messageInput.value.trim();
 
-showChat();
+    if (!text && attachments.length === 0) return;
 
-addMessage("user", clean);
+    if (!text && attachments.length > 0) {
+        showToast("Tambahkan pesan untuk mengirim lampiran.");
+        return;
+    }
 
-messages.push({
-    role: "user",
-    content: clean
-});
+    let userContent = text;
 
-input.value = "";
+    // Preserve the existing backend message format.
+    // The existing backend receives text messages.
+    // File contents are not transmitted by this interface.
 
-resizeInput();
+    if (attachments.length > 0) {
 
-busy = true;
+        const fileNames = attachments
+            .map(file => file.name)
+            .join(", ");
 
-$("sendBtn").disabled = true;
-
-const pending = addMessage(
-    "assistant",
-    "Sedang berpikir..."
-);
-
-pending.classList.add("typing");
-
-try {
-
-    const response = await fetch("/api/chat", {
-
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-
-            model: selected,
-
-            messages: messages
-
-        })
-
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-
-        throw new Error(
-            data.error || `HTTP ${response.status}`
-        );
+        userContent += `\n\n[File dipilih: ${fileNames}]`;
 
     }
 
-    const reply =
-        data.reply || "Model tidak mengembalikan jawaban.";
-
-    pending.classList.remove("typing");
-
-    pending.textContent = reply;
-
     messages.push({
+        role: "user",
+        content: userContent
+    });
 
-        role: "assistant",
+    addMessage("user", userContent);
 
-        content: reply
+    messageInput.value = "";
+    messageInput.style.height = "auto";
+
+    attachments = [];
+    renderAttachments();
+
+    isLoading = true;
+    sendButton.disabled = true;
+
+    setTyping(true);
+
+    try {
+
+        const response = await fetch(CONFIG.API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                model: CONFIG.MODEL,
+                messages: messages
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                data.message ||
+                `HTTP ${response.status}`
+            );
+
+        }
+
+        if (!data.reply) {
+            throw new Error("Respons AI tidak ditemukan.");
+        }
+
+        const reply = String(data.reply);
+
+        messages.push({
+            role: "assistant",
+            content: reply
+        });
+
+        setTyping(false);
+
+        addMessage("assistant", reply);
+
+        saveCurrentChat();
+
+    } catch (error) {
+
+        console.error("RAFZ AI ERROR:", error);
+
+        setTyping(false);
+
+        addMessage(
+            "assistant",
+            "Gagal: " + error.message
+        );
+
+        showToast("Gagal menghubungkan ke RAFZ AI.");
+
+    } finally {
+
+        isLoading = false;
+        sendButton.disabled = false;
+
+        messageInput.focus();
+
+    }
+
+}
+
+// ==========================================
+// SEND BUTTON
+// ==========================================
+
+sendButton.addEventListener("click", sendMessage);
+
+// ==========================================
+// ENTER TO SEND
+// ==========================================
+
+messageInput.addEventListener("keydown", event => {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey
+    ) {
+
+        event.preventDefault();
+
+        sendMessage();
+
+    }
+
+});
+
+// ==========================================
+// AUTO RESIZE INPUT
+// ==========================================
+
+messageInput.addEventListener("input", () => {
+
+    messageInput.style.height = "auto";
+
+    messageInput.style.height =
+        Math.min(messageInput.scrollHeight, 150) + "px";
+
+});
+
+// ==========================================
+// SUGGESTIONS
+// ==========================================
+
+document.querySelectorAll(".suggestion").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        messageInput.value = button.dataset.prompt;
+
+        messageInput.focus();
+
+        messageInput.dispatchEvent(
+            new Event("input")
+        );
 
     });
 
-} catch (error) {
+});
 
-    pending.classList.remove("typing");
+// ==========================================
+// FILE UPLOAD
+// ==========================================
 
-    pending.classList.add("error");
+attachButton.addEventListener("click", () => {
+    fileInput.click();
+});
 
-    pending.textContent =
-        "Gagal: " + error.message +
-        "\nPeriksa konfigurasi API di Cloudflare.";
+fileInput.addEventListener("change", event => {
 
-} finally {
+    const selectedFiles = Array.from(event.target.files || []);
 
-    busy = false;
+    selectedFiles.forEach(file => {
 
-    $("sendBtn").disabled = false;
+        if (file.size > CONFIG.MAX_FILE_SIZE) {
 
-    feed.scrollTop = feed.scrollHeight;
+            showToast(`${file.name} terlalu besar. Maksimal 10 MB.`);
 
-    input.focus();
+            return;
+
+        }
+
+        if (
+            attachments.some(item =>
+                item.name === file.name &&
+                item.size === file.size
+            )
+        ) return;
+
+        attachments.push(file);
+
+    });
+
+    renderAttachments();
+
+    fileInput.value = "";
+
+});
+
+// ==========================================
+// RENDER ATTACHMENTS
+// ==========================================
+
+function renderAttachments() {
+
+    attachmentPreview.innerHTML = "";
+
+    attachments.forEach((file, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "attachment-item";
+
+        const name = document.createElement("span");
+        name.textContent = file.name;
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove attachment");
+
+        remove.addEventListener("click", () => {
+
+            attachments.splice(index, 1);
+
+            renderAttachments();
+
+        });
+
+        item.appendChild(name);
+        item.appendChild(remove);
+
+        attachmentPreview.appendChild(item);
+
+    });
 
 }
 
-}
-
 // ==========================================
-// INPUT RESIZE
+// LOCAL CHAT HISTORY
 // ==========================================
 
-function resizeInput() {
+function loadHistory() {
 
-input.style.height = "auto";
+    try {
 
-input.style.height =
-    Math.min(input.scrollHeight, 130) + "px";
+        const stored = localStorage.getItem(
+            CONFIG.STORAGE_KEY
+        );
 
-}
+        chatHistory = stored
+            ? JSON.parse(stored)
+            : [];
 
-// ==========================================
-// DRAWER
-// ==========================================
+        if (!Array.isArray(chatHistory)) {
+            chatHistory = [];
+        }
 
-function openDrawer() {
+    } catch (error) {
 
-$("drawer").classList.add("open");
+        chatHistory = [];
 
-$("scrim").classList.add("show");
+    }
 
-}
-
-function closeDrawer() {
-
-$("drawer").classList.remove("open");
-
-$("scrim").classList.remove("show");
+    renderHistory();
 
 }
 
 // ==========================================
-// MODEL SELECTOR
+// SAVE HISTORY
 // ==========================================
 
-$("modelSelect").addEventListener("click", () => {
+function saveCurrentChat() {
 
-const popover = $("modelPopover");
+    if (messages.length === 0) return;
 
-popover.classList.toggle("open");
+    if (!currentChatId) {
 
-$("modelSelect").setAttribute(
-    "aria-expanded",
-    popover.classList.contains("open")
-);
+        currentChatId =
+            Date.now().toString();
 
-});
+    }
 
-// ==========================================
-// CHAT FORM
-// ==========================================
+    const firstUserMessage = messages.find(
+        item => item.role === "user"
+    );
 
-$("chatForm").addEventListener("submit", event => {
+    const title = firstUserMessage
+        ? firstUserMessage.content.slice(0, 45)
+        : "New conversation";
 
-event.preventDefault();
+    const existingIndex = chatHistory.findIndex(
+        item => item.id === currentChatId
+    );
 
-sendMessage(input.value);
+    const chatData = {
 
-});
+        id: currentChatId,
+        title: title,
+        messages: messages,
+        updatedAt: Date.now()
 
-input.addEventListener("input", resizeInput);
+    };
 
-input.addEventListener("keydown", event => {
+    if (existingIndex >= 0) {
 
-if (
-    event.key === "Enter" &&
-    !event.shiftKey &&
-    !event.isComposing
-) {
+        chatHistory[existingIndex] = chatData;
 
-    event.preventDefault();
+    } else {
 
-    sendMessage(input.value);
+        chatHistory.unshift(chatData);
+
+    }
+
+    chatHistory = chatHistory.slice(
+        0,
+        CONFIG.MAX_HISTORY
+    );
+
+    try {
+
+        localStorage.setItem(
+            CONFIG.STORAGE_KEY,
+            JSON.stringify(chatHistory)
+        );
+
+    } catch (error) {
+
+        showToast("Penyimpanan riwayat penuh.");
+
+    }
+
+    renderHistory();
 
 }
 
-});
-
 // ==========================================
-// NAVIGATION
+// RENDER HISTORY
 // ==========================================
 
-$("newChatBtn").addEventListener("click", newChat);
+function renderHistory() {
 
-$("homeBtn").addEventListener("click", newChat);
+    historyList.innerHTML = "";
 
-$("menuBtn").addEventListener("click", openDrawer);
+    chatHistory.forEach(chat => {
 
-$("closeDrawer").addEventListener("click", closeDrawer);
+        const button = document.createElement("button");
 
-$("scrim").addEventListener("click", closeDrawer);
+        button.className = "history-entry";
+        button.textContent = chat.title || "Conversation";
+
+        button.addEventListener("click", () => {
+
+            openHistory(chat.id);
+
+        });
+
+        historyList.appendChild(button);
+
+    });
+
+}
 
 // ==========================================
-// HISTORY
+// OPEN HISTORY
 // ==========================================
 
-$("historyBtn").addEventListener("click", () => {
+function openHistory(id) {
 
-alert(
-    "Riwayat chat lokal belum diaktifkan pada versi awal ini."
-);
+    const chat = chatHistory.find(
+        item => item.id === id
+    );
 
-});
+    if (!chat) return;
+
+    currentChatId = chat.id;
+
+    messages = chat.messages.map(item => ({
+        role: item.role,
+        content: item.content
+    }));
+
+    messagesContainer.innerHTML = "";
+
+    welcomeScreen.style.display = "none";
+
+    messages.forEach(item => {
+
+        addMessage(
+            item.role,
+            item.content
+        );
+
+    });
+
+    setSidebar(false);
+
+    showToast("Conversation restored.");
+
+}
 
 // ==========================================
-// FILE ATTACHMENT
+// HISTORY BUTTON
 // ==========================================
 
-$("attachBtn").addEventListener("click", () => {
+function showHistory() {
 
-$("fileInput").click();
+    setSidebar(true);
 
-});
+    showToast(
+        chatHistory.length
+            ? `${chatHistory.length} conversations saved.`
+            : "Belum ada riwayat percakapan."
+    );
 
-$("fileInput").addEventListener("change", event => {
+}
 
-const files = Array.from(event.target.files || []);
-
-if (!files.length) return;
-
-files.forEach(file => {
-
-    attachedFiles.push(file.name);
-
-    input.value +=
-        (input.value ? "\n" : "") +
-        `[File dipilih: ${file.name}]`;
-
-});
-
-input.focus();
-
-resizeInput();
-
-});
+$("historyButton").addEventListener("click", showHistory);
+$("historyTop").addEventListener("click", showHistory);
 
 // ==========================================
 // VOICE INPUT
 // ==========================================
 
-$("micBtn").addEventListener("click", () => {
-
 const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-if (!SpeechRecognition) {
+let recognition = null;
 
-    alert(
-        "Browser ini belum mendukung input suara."
-    );
+if (SpeechRecognition) {
 
-    return;
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "id-ID";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onresult = event => {
+
+        const transcript =
+            event.results[0][0].transcript;
+
+        messageInput.value += transcript;
+
+        messageInput.dispatchEvent(
+            new Event("input")
+        );
+
+    };
+
+    recognition.onerror = () => {
+
+        showToast("Voice input tidak tersedia.");
+
+    };
 
 }
 
-const recognition = new SpeechRecognition();
+$("voiceButton").addEventListener("click", () => {
 
-recognition.lang = "id-ID";
+    if (!recognition) {
 
-recognition.interimResults = false;
+        showToast("Browser tidak mendukung voice input.");
 
-recognition.onresult = event => {
+        return;
 
-    const transcript =
-        event.results[0][0].transcript;
+    }
 
-    input.value +=
-        (input.value ? " " : "") + transcript;
+    try {
 
-    resizeInput();
+        recognition.start();
 
-};
+        showToast("Mendengarkan suara...");
 
-recognition.onerror = () => {
+    } catch (error) {
 
-    alert("Input suara gagal. Silakan coba lagi.");
+        showToast("Voice input sedang digunakan.");
 
-};
-
-recognition.start();
+    }
 
 });
 
 // ==========================================
-// CLOSE POPOVER
+// ABSTRACT PARTICLE SYSTEM
 // ==========================================
 
-document.addEventListener("click", event => {
+(function initParticles() {
 
-if (
-    !$("modelSelect").contains(event.target) &&
-    !$("modelPopover").contains(event.target)
-) {
+    const canvas = $("particleCanvas");
+    const ctx = canvas.getContext("2d");
 
-    $("modelPopover").classList.remove("open");
+    let width = 0;
+    let height = 0;
 
-    $("modelSelect").setAttribute(
-        "aria-expanded",
-        "false"
-    );
+    let particles = [];
 
-}
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-});
+    function resize() {
+
+        const dpr = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        createParticles();
+
+    }
+
+    function createParticles() {
+
+        const count = Math.min(
+            CONFIG.PARTICLE_COUNT,
+            Math.max(20, Math.floor(width * height / 13000))
+        );
+
+        particles = [];
+
+        for (let i = 0; i < count; i++) {
+
+            particles.push({
+
+                x: Math.random() * width,
+                y: Math.random() * height,
+
+                radius: Math.random() * 1.5 + .5,
+
+                vx: (Math.random() - .5) * .35,
+                vy: (Math.random() - .5) * .35,
+
+                alpha: Math.random() * .45 + .2
+
+            });
+
+        }
+
+    }
+
+    function draw() {
+
+        ctx.clearRect(0, 0, width, height);
+
+        particles.forEach((particle, index) => {
+
+            if (!reducedMotion) {
+
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+
+                if (particle.x < 0 || particle.x > width) {
+                    particle.vx *= -1;
+                }
+
+                if (particle.y < 0 || particle.y > height) {
+                    particle.vy *= -1;
+                }
+
+            }
+
+            // PARTICLE DOT
+
+            ctx.beginPath();
+
+            ctx.arc(
+                particle.x,
+                particle.y,
+                particle.radius,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle =
+                `rgba(255,255,255,${particle.alpha})`;
+
+            ctx.fill();
+
+            // CONNECTION LINES
+
+            for (let j = index + 1; j < particles.length; j++) {
+
+                const other = particles[j];
+
+                const dx = particle.x - other.x;
+                const dy = particle.y - other.y;
+
+                const distance = Math.sqrt(
+                    dx * dx + dy * dy
+                );
+
+                if (distance < CONFIG.PARTICLE_DISTANCE) {
+
+                    const opacity =
+                        (1 - distance / CONFIG.PARTICLE_DISTANCE) * .13;
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(
+                        particle.x,
+                        particle.y
+                    );
+
+                    ctx.lineTo(
+                        other.x,
+                        other.y
+                    );
+
+                    ctx.strokeStyle =
+                        `rgba(255,255,255,${opacity})`;
+
+                    ctx.lineWidth = .6;
+
+                    ctx.stroke();
+
+                }
+
+            }
+
+        });
+
+        requestAnimationFrame(draw);
+
+    }
+
+    window.addEventListener("resize", resize);
+
+    resize();
+    draw();
+
+})();
 
 // ==========================================
 // INITIALIZATION
 // ==========================================
 
-renderModels();
+document.addEventListener("DOMContentLoaded", () => {
 
-console.log("RafzAi V2 berhasil dijalankan.");
-console.log("Maintenance overlay: DISABLED");
+    loadHistory();
+
+    console.log(
+        "%c RAFZ AI V2 ",
+        "background:#fff;color:#000;padding:9px 15px;font-weight:bold;border-radius:7px;"
+    );
+
+    console.log(
+        "%c MONOCHROME EDITION INITIALIZED ",
+        "color:#aaa;font-size:11px;"
+    );
+
+    console.log(
+        "Active model:",
+        CONFIG.MODEL
+    );
+
+});
